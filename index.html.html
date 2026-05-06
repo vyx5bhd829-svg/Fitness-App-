@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fitness Guide v5</title>
+<style>
+body{font-family:-apple-system,Arial;margin:0;background:#0b0f14;color:#fff}
+header{padding:18px;text-align:center;background:#1db954;font-weight:bold}
+nav{display:flex;justify-content:space-around;background:#121721;padding:10px}
+nav button{background:#1c2230;border:0;color:#fff;padding:8px;border-radius:10px}
+section{display:none;padding:16px}
+section.active{display:block}
+.card{background:#161b25;padding:14px;border-radius:12px;margin-bottom:12px}
+h2{color:#1db954}
+input{width:100%;padding:10px;border-radius:10px;border:1px solid #2a2f3a;background:#0f1115;color:#fff}
+canvas{background:#fff;border-radius:10px}
+</style>
+</head>
+<body>
+
+<header>💪 Fitness Guide v5</header>
+
+<nav>
+<button onclick="show('today')">Heute</button>
+<button onclick="show('nutrition')">Ernährung</button>
+<button onclick="show('training')">Training</button>
+<button onclick="show('tracking')">Tracking</button>
+<button onclick="show('progress')">Fortschritt</button>
+<button onclick="show('shopping')">Einkauf</button>
+</nav>
+
+<section id="today" class="active">
+<h2>Heute</h2>
+<div id="todayContent"></div>
+</section>
+
+<section id="nutrition">
+<h2>Ernährung</h2>
+<div id="nutritionContent"></div>
+</section>
+
+<section id="training">
+<h2>Training</h2>
+<div class="card"><b>Tag A</b><br>Kniebeugen 4x6–10 (60–70%)<br>Schrägbank 4x6–10<br>Schulterdrücken 3x8–12<br>Seitheben 3x12–15<br>Trizeps 3x8–12</div>
+<div class="card"><b>Tag B</b><br>Kreuzheben 4x5–8 (70–80%)<br>Rudern 4x6–10<br>KH Rudern 3x8–12<br>Bizeps 3x8–12</div>
+<div class="card"><b>Tag C</b><br>Frontkniebeugen 4x6–10<br>RDL 3x8–12<br>Ausfallschritte 3x10–12<br>Waden 4x12–20<br>Plank 3x30–60s</div>
+<div class="card"><b>Tag D</b><br>Bankdrücken 4x6–10<br>Rudern eng 3x8–12<br>Flys 3x10–15<br>Reverse Flys 3x12–15<br>Arme 3x10–12</div>
+</section>
+
+<section id="tracking">
+<h2>Tracking</h2>
+<input id="weight" type="number" placeholder="Gewicht eingeben">
+<button onclick="save()">Speichern</button>
+</section>
+
+<section id="progress">
+<h2>Fortschritt</h2>
+<canvas id="chart" width="300" height="200"></canvas>
+</section>
+
+<section id="shopping">
+<h2>Einkauf</h2>
+<div class="card">
+Hähnchen ~1.6kg<br>Rind ~1.3kg<br>Schwein ~1.1kg<br>
+Eier 20–24<br>Kartoffeln 2kg<br>Reis 600g<br>
+Gemüse, Avocado, Kichererbsen, Olivenöl
+</div>
+</section>
+
+<script>
+const days = ["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"];
+const plan = {
+"Montag":["3 Eier, 100g Hähnchen, 70g Avocado","180g Rind + Gemüse","150g Schwein + Kartoffeln"],
+"Dienstag":["250g Quark, Nüsse","180g Hähnchen","150g Rind + Reis"],
+"Mittwoch":["3 Eier, 80g Hähnchen","180g Schwein","150g Hähnchen + Kartoffeln"],
+"Donnerstag":["Shake, Avocado","180g Hack","150g Schwein + Reis"],
+"Freitag":["3 Eier","180g Hähnchen","150g Rind + Kartoffeln"],
+"Samstag":["Skyr, Nüsse","180g Schwein","150g Hähnchen + Reis"],
+"Sonntag":["3 Eier, Hähnchen","200g Rind","150g Hähnchen"]
+};
+
+function todayIndex(){let i=new Date().getDay();return i===0?6:i-1;}
+
+function render(){
+let t=days[todayIndex()];
+document.getElementById("todayContent").innerHTML="<div class='card'><b>"+t+"</b><br>"+plan[t].join("<br>")+"</div>";
+
+let n="";
+for(let d of days){
+n+="<div class='card'><b>"+d+"</b><br>"+plan[d].join("<br>")+"</div>";
+}
+document.getElementById("nutritionContent").innerHTML=n;
+}
+
+function save(){
+let w=document.getElementById("weight").value;
+let data=JSON.parse(localStorage.getItem("weights")||"[]");
+data.push(w);
+localStorage.setItem("weights",JSON.stringify(data));
+draw();
+}
+
+function draw(){
+let data=JSON.parse(localStorage.getItem("weights")||"[]");
+let c=document.getElementById("chart");
+let ctx=c.getContext("2d");
+ctx.clearRect(0,0,300,200);
+for(let i=0;i<data.length;i++){
+ctx.fillRect(i*20,200-data[i]*2,10,data[i]*2);
+}
+}
+
+function show(id){
+document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+render();
+draw();
+</script>
+
+</body>
+</html>
